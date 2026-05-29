@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LinguaDock</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="rail" aria-label="메뉴">
+        <div class="brand">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M9 10c0-2.2 1.8-4 4-4h22c2.2 0 4 1.8 4 4v28c0 2.2-1.8 4-4 4H13c-2.2 0-4-1.8-4-4V10Z" fill="#f8fafc" stroke="#172026" stroke-width="2"/>
+            <path d="M16 16h16M16 23h10M16 30h14" stroke="#172026" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M34 8v32" stroke="#e25544" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <strong>LinguaDock</strong>
+            <span>JP · EN</span>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="학습 화면">
+          <button class="tab active" data-view="today" type="button">
+            <span aria-hidden="true">⌂</span>
+            <span>오늘</span>
+          </button>
+          <button class="tab" data-view="cards" type="button">
+            <span aria-hidden="true">▤</span>
+            <span>단어장</span>
+          </button>
+          <button class="tab" data-view="quiz" type="button">
+            <span aria-hidden="true">?</span>
+            <span>퀴즈</span>
+          </button>
+          <button class="tab" data-view="notes" type="button">
+            <span aria-hidden="true">✎</span>
+            <span>노트</span>
+          </button>
+          <button class="tab" data-view="data" type="button">
+            <span aria-hidden="true">⇅</span>
+            <span>백업</span>
+          </button>
+        </nav>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="dateLabel"></p>
+            <h1>오늘의 학습</h1>
+          </div>
+          <div class="top-actions">
+            <label class="search-box" for="globalSearch">
+              <span aria-hidden="true">⌕</span>
+              <input id="globalSearch" type="search" placeholder="검색" aria-label="검색">
+            </label>
+            <button class="primary-action" id="quickAddBtn" type="button">+ 카드</button>
+          </div>
+        </header>
+
+        <section class="view active" id="todayView" aria-labelledby="todayHeading">
+          <div class="dashboard-grid">
+            <section class="study-panel review-panel" aria-labelledby="todayHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Review</p>
+                  <h2 id="todayHeading">복습 대기</h2>
+                </div>
+                <div class="language-switch" role="group" aria-label="언어 필터">
+                  <button class="seg active" data-filter-language="all" type="button">전체</button>
+                  <button class="seg" data-filter-language="jp" type="button">일본어</button>
+                  <button class="seg" data-filter-language="en" type="button">영어</button>
+                </div>
+              </div>
+
+              <div class="flashcard" id="reviewCard" tabindex="0">
+                <div class="flash-meta">
+                  <span id="reviewLang">JP</span>
+                  <span id="reviewTag">daily</span>
+                </div>
+                <p class="term" id="reviewTerm">読み込み中</p>
+                <p class="reading" id="reviewReading"></p>
+                <p class="answer hidden" id="reviewAnswer"></p>
+                <p class="example hidden" id="reviewExample"></p>
+                <button class="speak-button" id="speakReviewBtn" type="button" aria-label="소리 듣기">♪</button>
+              </div>
+
+              <div class="review-actions">
+                <button class="secondary-action" id="showAnswerBtn" type="button">정답 보기</button>
+                <button class="score again" data-score="again" type="button">다시</button>
+                <button class="score hard" data-score="hard" type="button">어려움</button>
+                <button class="score good" data-score="good" type="button">좋음</button>
+                <button class="score easy" data-score="easy" type="button">쉬움</button>
+              </div>
+            </section>
+
+            <section class="study-panel stats-panel" aria-labelledby="statsHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Progress</p>
+                  <h2 id="statsHeading">흐름</h2>
+                </div>
+              </div>
+              <div class="stat-grid">
+                <div class="stat-tile">
+                  <span>오늘</span>
+                  <strong id="todayCount">0</strong>
+                </div>
+                <div class="stat-tile">
+                  <span>연속</span>
+                  <strong id="streakCount">0</strong>
+                </div>
+                <div class="stat-tile">
+                  <span>복습</span>
+                  <strong id="dueCount">0</strong>
+                </div>
+                <div class="stat-tile">
+                  <span>저장</span>
+                  <strong id="cardCount">0</strong>
+                </div>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-label">
+                  <span>목표</span>
+                  <span id="goalLabel">0 / 20</span>
+                </div>
+                <div class="progress-track">
+                  <span id="goalBar"></span>
+                </div>
+              </div>
+              <div class="mini-list" id="dueList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="cardsView" aria-labelledby="cardsHeading">
+          <div class="split-layout">
+            <section class="study-panel" aria-labelledby="cardsHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Library</p>
+                  <h2 id="cardsHeading">단어장</h2>
+                </div>
+                <div class="language-switch" role="group" aria-label="목록 필터">
+                  <button class="seg active" data-list-filter="all" type="button">전체</button>
+                  <button class="seg" data-list-filter="jp" type="button">일본어</button>
+                  <button class="seg" data-list-filter="en" type="button">영어</button>
+                </div>
+              </div>
+              <div class="card-list" id="cardList"></div>
+            </section>
+
+            <section class="study-panel form-panel" aria-labelledby="formHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">New</p>
+                  <h2 id="formHeading">카드 추가</h2>
+                </div>
+              </div>
+              <form id="cardForm" class="card-form">
+                <label>
+                  <span>언어</span>
+                  <select id="cardLanguage">
+                    <option value="jp">일본어</option>
+                    <option value="en">영어</option>
+                  </select>
+                </label>
+                <label>
+                  <span>표현</span>
+                  <input id="cardTerm" required placeholder="例: 予定 / take a rain check">
+                </label>
+                <label>
+                  <span>읽기</span>
+                  <input id="cardReading" placeholder="例: よてい">
+                </label>
+                <label>
+                  <span>뜻</span>
+                  <input id="cardMeaning" required placeholder="예정 / 다음으로 미루다">
+                </label>
+                <label>
+                  <span>예문</span>
+                  <textarea id="cardExample" rows="3" placeholder="明日の予定を確認します."></textarea>
+                </label>
+                <label>
+                  <span>태그</span>
+                  <input id="cardTag" placeholder="business, travel">
+                </label>
+                <button class="primary-action" type="submit">저장</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="quizView" aria-labelledby="quizHeading">
+          <div class="quiz-layout">
+            <section class="study-panel quiz-panel" aria-labelledby="quizHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Quiz</p>
+                  <h2 id="quizHeading">빠른 확인</h2>
+                </div>
+                <div class="language-switch" role="group" aria-label="퀴즈 언어">
+                  <button class="seg active" data-quiz-language="all" type="button">전체</button>
+                  <button class="seg" data-quiz-language="jp" type="button">일본어</button>
+                  <button class="seg" data-quiz-language="en" type="button">영어</button>
+                </div>
+              </div>
+              <div class="quiz-card">
+                <span id="quizTag">mixed</span>
+                <p id="quizPrompt">퀴즈를 불러오는 중</p>
+                <button class="speak-button" id="speakQuizBtn" type="button" aria-label="퀴즈 소리 듣기">♪</button>
+              </div>
+              <div class="choices" id="choiceList"></div>
+              <div class="quiz-feedback" id="quizFeedback"></div>
+              <button class="secondary-action" id="nextQuizBtn" type="button">다음 문제</button>
+            </section>
+
+            <section class="study-panel kana-panel" aria-labelledby="kanaHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Kana</p>
+                  <h2 id="kanaHeading">가나 확인</h2>
+                </div>
+              </div>
+              <div class="kana-drill">
+                <p id="kanaPrompt">あ</p>
+                <input id="kanaAnswer" placeholder="romaji">
+                <button class="primary-action" id="checkKanaBtn" type="button">확인</button>
+                <span id="kanaResult"></span>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="notesView" aria-labelledby="notesHeading">
+          <div class="split-layout">
+            <section class="study-panel" aria-labelledby="notesHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Sentences</p>
+                  <h2 id="notesHeading">문장 노트</h2>
+                </div>
+              </div>
+              <div class="note-list" id="noteList"></div>
+            </section>
+            <section class="study-panel form-panel" aria-labelledby="noteFormHeading">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">Capture</p>
+                  <h2 id="noteFormHeading">문장 저장</h2>
+                </div>
+              </div>
+              <form id="noteForm" class="card-form">
+                <label>
+                  <span>언어</span>
+                  <select id="noteLanguage">
+                    <option value="jp">일본어</option>
+                    <option value="en">영어</option>
+                  </select>
+                </label>
+                <label>
+                  <span>문장</span>
+                  <textarea id="noteText" required rows="4" placeholder="오늘 외운 문장"></textarea>
+                </label>
+                <label>
+                  <span>메모</span>
+                  <textarea id="noteMemo" rows="4" placeholder="뉘앙스, 문법, 상황"></textarea>
+                </label>
+                <button class="primary-action" type="submit">저장</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="dataView" aria-labelledby="dataHeading">
+          <div class="study-panel data-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Data</p>
+                <h2 id="dataHeading">백업</h2>
+              </div>
+            </div>
+            <div class="data-actions">
+              <button class="primary-action" id="exportBtn" type="button">내보내기</button>
+              <label class="file-button">
+                <input id="importInput" type="file" accept="application/json">
+                가져오기
+              </label>
+              <button class="danger-action" id="resetBtn" type="button">초기화</button>
+            </div>
+            <textarea id="dataBox" rows="14" spellcheck="false" aria-label="백업 데이터"></textarea>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="quickAddDialog">
+      <form method="dialog" class="dialog-box">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">New</p>
+            <h2>빠른 카드</h2>
+          </div>
+          <button class="icon-button" value="cancel" aria-label="닫기" type="submit">×</button>
+        </div>
+        <label>
+          <span>표현</span>
+          <input id="quickTerm">
+        </label>
+        <label>
+          <span>뜻</span>
+          <input id="quickMeaning">
+        </label>
+        <div class="dialog-actions">
+          <button class="secondary-action" value="cancel" type="submit">취소</button>
+          <button class="primary-action" id="quickSaveBtn" value="default" type="button">저장</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
