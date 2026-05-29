@@ -12,6 +12,11 @@
 - JSON 백업/복원
 - 브라우저 음성 합성으로 표현 듣기
 
+## 링크
+
+- 웹앱: https://dust2wood.github.io/language-study-app/
+- GitHub: https://github.com/dust2wood/language-study-app
+
 ## 실행
 
 `language-study-app/index.html`을 브라우저로 열면 됩니다.
